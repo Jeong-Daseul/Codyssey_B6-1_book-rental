@@ -22,10 +22,13 @@ def main():
     con.executescript(SEED_PATH.read_text(encoding="utf-8"))
     con.commit()
 
-    print("테이블별 행 수:")
+    print("테이블별 행 수와 키:")
     for table in ["category", "book", "member", "rental"]:
         cnt = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-        print(f"  {table}: {cnt}")
+        pk = [c[1] for c in con.execute(f"PRAGMA table_info({table})") if c[5]]
+        print(f"  {table}: {cnt}행, PK = {', '.join(pk)}")
+        for fk in con.execute(f"PRAGMA foreign_key_list({table})"):
+            print(f"      FK {table}.{fk[3]} -> {fk[2]}.{fk[4]}")
 
     con.close()
     print(f"\n생성 완료 -> {DB_PATH}")

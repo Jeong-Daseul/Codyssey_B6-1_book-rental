@@ -47,7 +47,7 @@ CREATE TABLE member (
     name          TEXT NOT NULL,
     phone         TEXT NOT NULL UNIQUE,                -- 전화번호로 회원 식별, 중복 가입 방지
     email         TEXT UNIQUE,
-    joined_at     TEXT NOT NULL DEFAULT (date('now'))
+    joined_at     DATE NOT NULL DEFAULT (date('now'))  -- date('now')는 [SQLite 전용] 날짜 함수
 );
 
 -- ------------------------------------------------------------
@@ -57,9 +57,9 @@ CREATE TABLE rental (
     rental_id     INTEGER PRIMARY KEY AUTOINCREMENT,
     member_id     INTEGER NOT NULL,
     book_id       INTEGER NOT NULL,
-    rental_date   TEXT NOT NULL,                       -- 'YYYY-MM-DD'
-    due_date      TEXT NOT NULL,                       -- 반납 예정일 (rental_date + 14일)
-    return_date   TEXT,                                 -- 실제 반납일, 미반납이면 NULL
+    rental_date   DATE NOT NULL,                       -- 'YYYY-MM-DD' (SQLite는 날짜를 문자열로 저장)
+    due_date      DATE NOT NULL,                       -- 반납 예정일 (rental_date + 14일)
+    return_date   DATE,                                 -- 실제 반납일, 미반납이면 NULL
     status        TEXT NOT NULL DEFAULT 'RENTED'
                   CHECK (status IN ('RENTED', 'RETURNED', 'OVERDUE')),
     FOREIGN KEY (member_id) REFERENCES member(member_id)

@@ -1,9 +1,18 @@
--- [삭제] 불필요한 대여 기록(rental_id=32) 삭제 후 사라졌는지 확인
+-- Q15. [삭제] 잘못 등록된 대여 기록(rental_id = 32) 삭제 (DELETE)
 
-$ sqlite> DELETE FROM rental WHERE rental_id = 32;
+SELECT * FROM rental WHERE rental_id = 32;
+
+rental_id | member_id | book_id | rental_date | due_date   | return_date | status
+----------+-----------+---------+-------------+------------+-------------+---------
+32        | 11        | 13      | 2026-09-07  | 2026-09-21 | 2026-09-15  | RETURNED
+
+(1 rows)
+
+DELETE FROM rental
+WHERE rental_id = 32;
+
 (영향받은 행 수: 1)
 
+SELECT * FROM rental WHERE rental_id = 32;
 
-$ sqlite> SELECT * FROM rental WHERE rental_id = 32;
 (결과 없음 - 0 rows)
-

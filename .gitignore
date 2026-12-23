@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# scripts/build_db.py 로 생성하는 파일
+db/

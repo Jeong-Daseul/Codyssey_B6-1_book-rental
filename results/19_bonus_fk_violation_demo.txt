@@ -1,5 +1,23 @@
--- [보너스-정합성] 존재하지 않는 category_id=999 참조 INSERT 시도 -> FK 위반으로 실패해야 정상
+-- Q19. [보너스2] 없는 분류(999)를 참조하는 도서 입력이 막히는지, 고치면 입력되는지 확인 (FK)
 
-$ sqlite> INSERT INTO book (category_id, title, author, isbn, price) VALUES (999, '존재하지않는분류 도서', '익명', '979-11-0000-000-0', 10000);
+INSERT INTO book (category_id, title, author, isbn, price)
+VALUES (999, 'FK 테스트 도서', '익명', '979-11-0000-000-0', 10000);
+
 [ERROR] IntegrityError: FOREIGN KEY constraint failed
 
+INSERT INTO book (category_id, title, author, isbn, price)
+VALUES (1, 'FK 테스트 도서', '익명', '979-11-0000-000-0', 10000);
+
+(영향받은 행 수: 1)
+
+SELECT category_id, title, isbn FROM book WHERE isbn = '979-11-0000-000-0';
+
+category_id | title          | isbn
+------------+----------------+------------------
+1           | FK 테스트 도서 | 979-11-0000-000-0
+
+(1 rows)
+
+DELETE FROM book WHERE isbn = '979-11-0000-000-0';
+
+(영향받은 행 수: 1)

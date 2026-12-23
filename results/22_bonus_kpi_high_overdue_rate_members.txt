@@ -1,13 +1,29 @@
--- [보너스-미니리포트 KPI3] 연체율이 높은 회원 목록
+-- Q22. [보너스3-지표3] 연체율이 높은 회원 목록 (연체 1건 이상, 연체율 = 연체 건수 / 전체 대여 건수)
 
-$ sqlite> SELECT m.name, COUNT(r.rental_id) AS total_rentals, SUM(CASE WHEN r.return_date IS NULL AND r.due_date < date('now') THEN 1 ELSE 0 END) AS overdue_rentals, ROUND(100.0 * SUM(CASE WHEN r.return_date IS NULL AND r.due_date < date('now') THEN 1 ELSE 0 END) / COUNT(r.rental_id), 1) AS overdue_rate_pct FROM member m INNER JOIN rental r ON r.member_id = m.member_id GROUP BY m.member_id, m.name HAVING overdue_rentals > 0 ORDER BY overdue_rate_pct DESC;
-name | total_rentals | overdue_rentals | overdue_rate_pct
------+---------------+-----------------+-----------------
-정시우  | 2             | 1               | 50.0            
-조예준  | 2             | 1               | 50.0            
-한주원  | 2             | 1               | 50.0            
-이서연  | 3             | 1               | 33.3            
-신서준  | 4             | 1               | 25.0            
+SELECT m.name,
+       COUNT(r.rental_id) AS total_rentals,
+       SUM(CASE WHEN COALESCE(r.return_date, '2026-09-25') > r.due_date THEN 1 ELSE 0 END) AS overdue_rentals,
+       ROUND(100.0 * SUM(CASE WHEN COALESCE(r.return_date, '2026-09-25') > r.due_date THEN 1 ELSE 0 END)
+             / COUNT(r.rental_id), 1) AS overdue_rate_pct
+FROM member m
+INNER JOIN rental r ON r.member_id = m.member_id
+GROUP BY m.member_id, m.name
+HAVING SUM(CASE WHEN COALESCE(r.return_date, '2026-09-25') > r.due_date THEN 1 ELSE 0 END) > 0
+ORDER BY overdue_rate_pct DESC, total_rentals DESC, m.member_id;
 
-(5 rows)
+name   | total_rentals | overdue_rentals | overdue_rate_pct
+-------+---------------+-----------------+-----------------
+조예준 | 2             | 2               | 100.0
+장지호 | 1             | 1               | 100.0
+신서준 | 4             | 2               | 50.0
+권채원 | 4             | 2               | 50.0
+김민준 | 2             | 1               | 50.0
+박도윤 | 2             | 1               | 50.0
+정시우 | 2             | 1               | 50.0
+윤수아 | 2             | 1               | 50.0
+임윤서 | 2             | 1               | 50.0
+한주원 | 2             | 1               | 50.0
+오다은 | 2             | 1               | 50.0
+이서연 | 3             | 1               | 33.3
 
+(12 rows)
