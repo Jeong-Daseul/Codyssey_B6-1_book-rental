@@ -1,7 +1,11 @@
--- [기본조회] 현재 대여 중(미반납)인 책 목록 (WHERE)
+-- Q2. [기본조회] 현재 대여 중인(아직 반납하지 않은) 대여 목록 조회
 
-$ sqlite> SELECT rental_id, member_id, book_id, rental_date, due_date FROM rental WHERE return_date IS NULL ORDER BY due_date;
-rental_id | member_id | book_id | rental_date | due_date  
+SELECT rental_id, member_id, book_id, rental_date, due_date
+FROM rental
+WHERE return_date IS NULL
+ORDER BY due_date;
+
+rental_id | member_id | book_id | rental_date | due_date
 ----------+-----------+---------+-------------+-----------
 28        | 7         | 13      | 2026-07-25  | 2026-08-08
 6         | 11        | 21      | 2026-08-15  | 2026-08-29
@@ -12,4 +16,3 @@ rental_id | member_id | book_id | rental_date | due_date
 5         | 1         | 19      | 2026-09-14  | 2026-09-28
 
 (7 rows)
-

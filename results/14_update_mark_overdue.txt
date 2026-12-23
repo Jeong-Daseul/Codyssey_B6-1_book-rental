@@ -1,15 +1,28 @@
--- [수정] 기한이 지났는데 미반납인 대여 건을 OVERDUE로 일괄 업데이트 후 상태별 건수 확인
+-- Q14. [수정] 반납 예정일이 지났는데 'RENTED'로 남아 있는 대여 건을 'OVERDUE'로 변경 (UPDATE)
 
-$ sqlite> UPDATE rental SET status = 'OVERDUE' WHERE status = 'RENTED' AND return_date IS NULL AND due_date < date('now');
-(영향받은 행 수: 5)
+SELECT status, COUNT(*) AS cnt FROM rental GROUP BY status;
 
-
-$ sqlite> SELECT status, COUNT(*) AS cnt FROM rental GROUP BY status;
 status   | cnt
 ---------+----
-OVERDUE  | 5  
-RENTED   | 2  
-RETURNED | 25 
+RENTED   | 7
+RETURNED | 25
+
+(2 rows)
+
+UPDATE rental
+SET status = 'OVERDUE'
+WHERE status = 'RENTED'
+  AND return_date IS NULL
+  AND due_date < '2026-09-25';
+
+(영향받은 행 수: 5)
+
+SELECT status, COUNT(*) AS cnt FROM rental GROUP BY status;
+
+status   | cnt
+---------+----
+OVERDUE  | 5
+RENTED   | 2
+RETURNED | 25
 
 (3 rows)
-

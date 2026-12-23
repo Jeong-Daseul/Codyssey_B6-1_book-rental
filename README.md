@@ -1,30 +1,160 @@
 # 도서 대여 관리 데이터베이스 (SQL 미션)
 
-엑셀이 아닌 **관계형 데이터베이스**로 도서관의 분류 · 도서 · 회원 · 대여 기록을 설계하고,
-테이블 생성(DDL) → 샘플 데이터 입력(DML) → 요구사항을 SQL로 해결(SELECT/JOIN/GROUP BY/서브쿼리/수정삭제/인덱스)
-하는 전체 흐름을 실습한 결과물입니다. 백엔드 프레임워크는 사용하지 않았습니다.
+도서관의 분류 · 도서 · 회원 · 대여 기록을 관계형 데이터베이스로 설계하고,
+**테이블 설계 → 데이터 입력 → 요구사항을 SQL로 해결**하는 과정을 담은 결과물입니다.
+백엔드 프레임워크, 뷰, 프로시저, 트리거는 사용하지 않았습니다.
 
-> DB는 **SQLite 3**을 사용했습니다. 로컬에 MySQL이 설치되어 있었지만 root 비밀번호를 분실한 상태였고,
-> 서비스 초기화(skip-grant-tables) 같은 위험한 작업 없이 서버/비밀번호 없이 바로 실습할 수 있어
-> 과제 안내에서도 입문자에게 추천하는 SQLite로 진행했습니다.
+- DB: **SQLite 3** (파일 기반이라 서버나 비밀번호가 필요 없음)
+- 실행 도구: **Python 3.9 이상** (SQLite가 내장되어 있어 추가 설치 없음)
 
-## 1. 주제 & 테이블 구조
+## 1. 시연 명령어
 
-주제: **도서 대여 관리** (회원, 도서, 대여 기록, 도서 분류)
+위에서부터 순서대로 복사해 실행합니다.
 
-| 테이블 | 설명 | PK | FK |
-|---|---|---|---|
-| `category` | 도서 분류 (소설/자기계발/IT 등) | category_id | - |
-| `book` | 도서 | book_id | category_id → category |
-| `member` | 회원 | member_id | - |
-| `rental` | 대여 기록 (누가 어떤 책을 언제 빌렸는지) | rental_id | member_id → member, book_id → book |
+### 1-1. 내려받기
 
-**1:N 관계 3개** (요구사항 최소 2개 충족)
-- `category` 1 : N `book`
-- `member` 1 : N `rental`
-- `book` 1 : N `rental`
+```bash
+git clone https://github.com/Jeong-Daseul/Codyssey_B6-1_book-rental.git
+cd Codyssey_B6-1_book-rental
+```
 
-### ERD
+**맥/리눅스만** 아래 명령을 한 번 실행합니다. 이후 명령어는 윈도우와 같습니다.
+
+```bash
+alias python=python3
+```
+
+### 1-2. DB 만들기 (테이블 생성 + 샘플 데이터 입력)
+
+```bash
+python scripts/build_db.py
+```
+
+테이블 4개의 행 수와 PK, FK 3개가 출력됩니다. 처음 상태로 되돌릴 때도 이 명령을 씁니다.
+
+### 1-3. 쿼리 하나씩 실행하기
+
+SQL문과 실행 결과가 함께 출력됩니다. Q14(수정)와 Q15(삭제)는 데이터를 바꾸므로 순서대로 실행합니다.
+
+**기본 조회 (4개)**
+
+```bash
+python scripts/run_queries.py 1
+```
+```bash
+python scripts/run_queries.py 2
+```
+```bash
+python scripts/run_queries.py 3
+```
+```bash
+python scripts/run_queries.py 4
+```
+
+**조인 (4개)**
+
+```bash
+python scripts/run_queries.py 5
+```
+```bash
+python scripts/run_queries.py 6
+```
+```bash
+python scripts/run_queries.py 7
+```
+```bash
+python scripts/run_queries.py 8
+```
+
+**집계 (3개)**
+
+```bash
+python scripts/run_queries.py 9
+```
+```bash
+python scripts/run_queries.py 10
+```
+```bash
+python scripts/run_queries.py 11
+```
+
+**서브쿼리 (2개)**
+
+```bash
+python scripts/run_queries.py 12
+```
+```bash
+python scripts/run_queries.py 13
+```
+
+**수정 / 삭제 (2개)**
+
+```bash
+python scripts/run_queries.py 14
+```
+```bash
+python scripts/run_queries.py 15
+```
+
+**인덱스 (1개)**
+
+```bash
+python scripts/run_queries.py 16
+```
+
+**보너스 1: 같은 요구를 JOIN과 서브쿼리로 풀기**
+
+```bash
+python scripts/run_queries.py 17 18
+```
+
+**보너스 2: 없는 값을 참조하는 입력 막기 (FK 에러)**
+
+```bash
+python scripts/run_queries.py 19
+```
+
+`FOREIGN KEY constraint failed` 에러가 나오는 것이 정상입니다.
+
+**보너스 3: 미니 리포트 (핵심 지표 3개)**
+
+```bash
+python scripts/run_queries.py 20 21 22
+```
+
+### 1-4. 전체를 한 번에 실행하기
+
+DB를 새로 만들고 Q1~Q22를 모두 실행해 `results/` 폴더에 저장합니다.
+
+```bash
+python scripts/run_queries.py
+```
+
+저장된 결과가 제출본과 같은지 확인합니다. 아무것도 출력되지 않으면 같은 것입니다.
+
+```bash
+git diff --stat
+```
+
+## 2. 제출물
+
+| 제출물 | 위치 |
+|---|---|
+| 스키마 생성 SQL | [`sql/01_schema.sql`](sql/01_schema.sql) |
+| 샘플 데이터 INSERT SQL | [`sql/02_seed.sql`](sql/02_seed.sql) |
+| 쿼리 SQL (필수 16개 + 보너스 6개) | [`sql/03_queries.sql`](sql/03_queries.sql) |
+| 실행 결과 텍스트 | [`results/`](results/) |
+| ERD | 아래 3장 |
+| 실행 스크립트 | [`scripts/`](scripts/) (SQL 파일을 읽어 실행만 함) |
+
+## 3. 테이블 설계
+
+| 테이블 | 역할 | 행 수 | PK | FK |
+|---|---|---|---|---|
+| `category` | 도서 분류 | 10 | category_id | - |
+| `book` | 도서 정보 | 23 | book_id | category_id → category |
+| `member` | 회원 정보 | 15 | member_id | - |
+| `rental` | 누가 어떤 책을 언제 빌리고 반납했는지 | 32 | rental_id | member_id → member, book_id → book |
 
 ```mermaid
 erDiagram
@@ -33,112 +163,217 @@ erDiagram
     BOOK ||--o{ RENTAL : "대여된다"
 
     CATEGORY {
-        int category_id PK
-        text name UK
-        text description
+        INTEGER category_id PK
+        TEXT name UK
+        TEXT description
     }
     BOOK {
-        int book_id PK
-        int category_id FK
-        text title
-        text author
-        text isbn UK
-        int price
-        int stock_quantity
-        int published_year
+        INTEGER book_id PK
+        INTEGER category_id FK
+        TEXT title
+        TEXT author
+        TEXT isbn UK
+        INTEGER price
+        INTEGER stock_quantity
+        INTEGER published_year
     }
     MEMBER {
-        int member_id PK
-        text name
-        text phone UK
-        text email UK
-        text joined_at
+        INTEGER member_id PK
+        TEXT name
+        TEXT phone UK
+        TEXT email UK
+        DATE joined_at
     }
     RENTAL {
-        int rental_id PK
-        int member_id FK
-        int book_id FK
-        text rental_date
-        text due_date
-        text return_date
-        text status
+        INTEGER rental_id PK
+        INTEGER member_id FK
+        INTEGER book_id FK
+        DATE rental_date
+        DATE due_date
+        DATE return_date
+        TEXT status
     }
 ```
 
-### 제약조건 요약
-- NOT NULL: `book.title/author/price`, `member.name/phone`, `rental.member_id/book_id/rental_date/due_date` 등
-- UNIQUE: `category.name`, `book.isbn`, `member.phone`, `member.email`
-- FK 무결성: 존재하지 않는 부모 키를 참조하면 삽입이 막힘 (실제 재현 결과: [`results/19_bonus_fk_violation_demo.txt`](results/19_bonus_fk_violation_demo.txt))
-- 대여 이력이 있는 회원/도서는 삭제할 수 없도록 `ON DELETE RESTRICT` 적용
+**제약조건**
 
-### 데이터 설계 포인트: "연체"를 다루는 방법
-샘플 데이터에는 반납 기한(`due_date`)이 이미 지났는데도 `status`가 여전히 `'RENTED'`로 남아 있는
-대여 건을 일부러 섞어 두었습니다 (배치 작업이 아직 안 돈 상태를 재현). 그래서 연체 여부를 판단할 때
-`status` 컬럼만 믿지 않고 실제 데이터인 `return_date IS NULL AND due_date < 오늘` 조건으로 직접 계산하고,
-`Q14`에서 이 조건에 맞는 건들을 `UPDATE`로 `'OVERDUE'`로 일괄 정정합니다.
+- NOT NULL: 도서 제목·저자·정가, 회원 이름·전화번호, 대여일·반납 예정일 등
+- UNIQUE: 분류명, ISBN, 회원 전화번호, 회원 이메일
+- CHECK: 정가는 0보다 크고, 대여 상태는 `RENTED` / `RETURNED` / `OVERDUE` 중 하나
+- FK: 없는 값을 참조할 수 없고, 대여 이력이 있는 회원과 도서는 삭제할 수 없음 (`ON DELETE RESTRICT`)
 
-## 2. 폴더 구조 & 제출물
+**기준일:** 샘플 데이터가 2026년 7~9월 기록이라 쿼리의 "오늘"을 `2026-09-25`로 고정했습니다.
+언제 실행해도 같은 결과가 나옵니다. 실제 서비스라면 이 자리에 `date('now')`를 씁니다.
 
-```
-sql/
-  01_schema.sql   # 스키마 생성 (PK/FK/제약조건 포함, 실행 순서 1번)
-  02_seed.sql     # 샘플 데이터 입력 (테이블당 10행 이상, 실행 순서 2번)
-  03_queries.sql  # 핵심 쿼리 16개 + 보너스 쿼리 (실행 순서 3번)
-results/
-  01~16_*.txt     # 필수 쿼리 16개 실행 결과 텍스트 캡처
-  17~22_*.txt     # 보너스 쿼리 실행 결과 텍스트 캡처
-  README.md       # 결과 파일 목록 인덱스
-db/
-  library.db      # 위 스크립트로 생성된 SQLite 데이터베이스 파일 (바로 열어서 확인 가능)
-scripts/
-  build_db.py     # 01_schema.sql + 02_seed.sql 로 db/library.db 를 새로 생성
-  run_queries.py  # 03_queries.sql 의 각 쿼리를 실행해 results/*.txt 로 저장
-```
+## 4. 쿼리 목록
 
-## 3. 실행 방법
+| 번호 | 구분 | 무엇을 확인하는가 | 결과 |
+|---|---|---|---|
+| Q1 | 기본조회 | 정가 15000원 이상 도서 상위 5개 | [01](results/01_basic_top5_expensive_book.txt) |
+| Q2 | 기본조회 | 아직 반납하지 않은 대여 목록 | [02](results/02_basic_currently_rented.txt) |
+| Q3 | 기본조회 | 제목에 '사람'이 들어간 도서 검색 | [03](results/03_basic_search_title.txt) |
+| Q4 | 기본조회 | 기준일로부터 최근 30일 대여 기록 | [04](results/04_basic_recent_rentals.txt) |
+| Q5 | 조인 | 대여 기록 + 회원 이름 (INNER JOIN) | [05](results/05_join_rental_with_member.txt) |
+| Q6 | 조인 | 대여 기록 + 도서 + 분류 (INNER JOIN 2번) | [06](results/06_join_rental_detail_3tables.txt) |
+| Q7 | 조인 | 분류별 도서 목록 (INNER JOIN) | [07](results/07_join_book_by_category.txt) |
+| Q8 | 조인 | 대여 0건 회원까지 포함한 대여 건수 (LEFT JOIN) | [08](results/08_leftjoin_rental_count_per_member.txt) |
+| Q9 | 집계 | 회원별 대여 횟수 (COUNT) | [09](results/09_agg_rental_count_per_member.txt) |
+| Q10 | 집계 | 도서별 대여 횟수와 연체 횟수 (COUNT, SUM) | [10](results/10_agg_rentals_and_overdue_per_book.txt) |
+| Q11 | 집계 | 분류별 평균 정가 (AVG) | [11](results/11_agg_avg_price_per_category.txt) |
+| Q12 | 서브쿼리 | 평균 정가보다 비싼 도서 | [12](results/12_subquery_above_average_price.txt) |
+| Q13 | 서브쿼리 | 대여 기록이 없는 회원 | [13](results/13_subquery_members_without_rentals.txt) |
+| Q14 | 수정 | 예정일이 지난 미반납 건을 연체로 변경 (UPDATE) | [14](results/14_update_mark_overdue.txt) |
+| Q15 | 삭제 | 잘못 등록된 대여 기록 삭제 (DELETE) | [15](results/15_delete_rental_record.txt) |
+| Q16 | 인덱스 | 인덱스 생성 전후의 조회 방식 비교 (CREATE INDEX) | [16](results/16_index_rental_member_book.txt) |
+| Q17 | 보너스 1 | 대여된 적 있는 도서: JOIN 방식 | [17](results/17_bonus_join_vs_subquery_A_join.txt) |
+| Q18 | 보너스 1 | 대여된 적 있는 도서: 서브쿼리 방식 | [18](results/18_bonus_join_vs_subquery_B_subquery.txt) |
+| Q19 | 보너스 2 | FK 에러 재현과 해결 | [19](results/19_bonus_fk_violation_demo.txt) |
+| Q20 | 보너스 3 | 지표 1: 월별 대여 건수 | [20](results/20_bonus_kpi_monthly_rentals.txt) |
+| Q21 | 보너스 3 | 지표 2: 인기 도서 TOP 10 | [21](results/21_bonus_kpi_top10_book.txt) |
+| Q22 | 보너스 3 | 지표 3: 연체율이 높은 회원 | [22](results/22_bonus_kpi_high_overdue_rate_members.txt) |
 
-### (A) VS Code + SQLTools 로 직접 확인 (GUI)
-1. 확장 설치: `SQLTools`(mtxr.sqltools), `SQLTools SQLite Driver`(mtxr.sqltools-driver-sqlite) — 이미 `.vscode/settings.json`에 연결 정보(`db/library.db`)가 등록되어 있습니다.
-2. VS Code 왼쪽 SQLTools 아이콘 → `library-rental-db (SQLite)` 연결 → `sql/03_queries.sql` 열어서 쿼리 블록 선택 후 실행(Ctrl+E Ctrl+E).
+## 5. 평가 문항별 정리
 
-### (B) 커맨드라인 재현 (Python 내장 sqlite3 모듈 사용)
-```bash
-python scripts/build_db.py     # 스키마+시드로 db/library.db 새로 생성
-python scripts/run_queries.py  # 쿼리 22개 실행, results/*.txt 로 결과 저장
-```
-`run_queries.py`에는 `UPDATE`/`DELETE`/일부러 실패시키는 `INSERT`가 포함되어 있어 DB 상태가 바뀝니다.
-다시 깨끗한 상태에서 돌리고 싶다면 `build_db.py`를 먼저 실행하세요.
+### 항목 1. 구현 확인
 
-## 4. 핵심 쿼리 16개 (+보너스) 구성
-
-`sql/03_queries.sql` 기준, 각 쿼리 결과는 `results/` 폴더에 동일한 순서로 저장되어 있습니다.
-
-| # | 구분 | 내용 |
+| 문항 | 확인 명령어 | 볼 것 |
 |---|---|---|
-| Q1 | 기본조회 | 15000원 이상 도서 가격 높은순 TOP5 (`WHERE`+`ORDER BY`+`LIMIT`) |
-| Q2 | 기본조회 | 현재 대여 중인 책 목록 (`WHERE`) |
-| Q3 | 기본조회 | 제목에 '사람' 포함 도서 검색 (`LIKE`+`ORDER BY`) |
-| Q4 | 기본조회 | 최근 30일 대여 기록 (`WHERE` 날짜 +`ORDER BY`) |
-| Q5 | 조인 | 대여기록+회원명 (`INNER JOIN`) |
-| Q6 | 조인 | 대여기록+도서+카테고리 3테이블 (`INNER JOIN` x2) |
-| Q7 | 조인 | 카테고리별 도서 목록 (`INNER JOIN`) |
-| Q8 | 조인 | 대여 0건 회원 포함 전체 회원 대여건수 (`LEFT JOIN`) |
-| Q9 | 집계 | 회원별 대여 횟수 (`COUNT`+`GROUP BY`) |
-| Q10 | 집계 | 도서별 대여횟수/연체횟수 (`COUNT`+`SUM`+`GROUP BY`) |
-| Q11 | 집계 | 카테고리별 평균 정가 (`AVG`+`GROUP BY`) |
-| Q12 | 서브쿼리 | 평균가보다 비싼 도서 |
-| Q13 | 서브쿼리 | 대여 이력 없는 회원 (`NOT IN`) |
-| Q14 | 수정 | 기한 지난 미반납 건 연체로 일괄 업데이트 (`UPDATE`) |
-| Q15 | 삭제 | 불필요한 대여 기록 삭제 (`DELETE`) |
-| Q16 | 인덱스 | `rental(member_id)`, `rental(book_id)` 인덱스 생성 + 이유 |
-| B1-B2 | 보너스 | 같은 요구를 JOIN vs 서브쿼리 두 방식으로 비교 |
-| B3 | 보너스 | FK 무결성 위반 재현 및 원인/해결 기록 |
-| B4-B6 | 보너스 | 미니 리포트 KPI 3개 (월별 대여 건수 추이 / 인기도서 TOP10 / 연체율 높은 회원) |
+| 테이블 4개 이상, 각각 PK | `python scripts/build_db.py` | 테이블 4개와 PK |
+| FK로 만든 1:N 관계 2개 이상 | `python scripts/build_db.py` | FK 3개 |
+| 없는 값 참조가 막히는가 | `python scripts/run_queries.py 19` | `FOREIGN KEY constraint failed` |
+| 테이블마다 10행 이상 | `python scripts/build_db.py` | 10 / 23 / 15 / 32행 |
+| 쿼리 15개 이상, 결과 첨부 | `python scripts/run_queries.py` | 필수 16개 + 보너스 6개, `results/` |
 
-## 5. 학습 정리 (과제 목표 자가 점검)
+### 항목 2. 설계 이유
 
-- **엑셀 vs DB**: 엑셀은 시트 하나에 모든 정보를 욱여넣어 중복·불일치가 생기기 쉽지만, DB는 `category`/`book`/`member`/`rental`처럼 역할별로 테이블을 나누고 FK로 "관계"를 명시해 중복 없이 연결한다.
-- **PK/FK & 1:N**: `rental.book_id`가 `book.book_id`를 가리키듯, 자식 테이블이 부모 테이블의 PK를 FK로 들고 있으면 부모 1건에 자식 여러 건이 붙는 1:N 관계가 만들어진다.
-- **SELECT/INSERT/UPDATE/DELETE**: 조회는 `SELECT`, 새 대여·회원 등록은 `INSERT`, 연체 상태 변경처럼 기존 행 일부를 바꿀 땐 `UPDATE`, 더 이상 필요 없는 기록을 없앨 땐 `DELETE`.
-- **JOIN + GROUP BY**: 여러 테이블에 흩어진 정보를 한 행으로 합치는 게 `JOIN`, 합친 결과를 그룹별로 묶어 집계하는 게 `GROUP BY` (Q10 도서별 대여/연체 집계가 대표적 예).
-- **인덱스**: FK 컬럼처럼 `WHERE`/`JOIN` 조건으로 자주 쓰이는 컬럼에 인덱스를 걸면 전체 테이블 스캔 없이 빠르게 찾을 수 있다 (Q16).
+**테이블을 왜 이렇게 나눴는가**
+
+한 표에 모두 적으면 같은 책이 4번 대여될 때 제목·저자·정가도 4번 반복됩니다.
+정가가 바뀌면 4곳을 모두 고쳐야 하고, 하나라도 빠뜨리면 값이 서로 달라집니다.
+그래서 따로 관리되는 대상인 분류, 도서, 회원을 각각 한 테이블로 만들고, 이들 사이에서 일어난 일은 `rental`에 기록했습니다.
+
+**1:N 관계의 실제 의미**
+
+| 관계 | 의미 | 데이터 예시 |
+|---|---|---|
+| `category` 1 : N `book` | 한 분류에 책이 여러 권 있다 | IT·프로그래밍 → 도서 4권 (Q7) |
+| `member` 1 : N `rental` | 한 회원이 여러 번 빌린다 | 신서준 → 대여 4건 (Q9) |
+| `book` 1 : N `rental` | 한 책이 여러 번 대여된다 | 세계사를 바꾼 열흘 → 대여 4건 (Q10) |
+
+**컬럼 타입을 왜 그렇게 골랐는가**
+
+| 타입 | 컬럼 | 이유 |
+|---|---|---|
+| INTEGER | 각 id, 정가, 재고, 출판 연도 | 크기 비교와 계산을 한다 |
+| TEXT | 이름, 제목, 상태 | 글자 데이터다 |
+| TEXT | 전화번호, ISBN | 계산하지 않고, 숫자로 저장하면 맨 앞의 0과 하이픈이 사라진다 |
+| DATE | 대여일, 반납 예정일, 반납일, 가입일 | 날짜임을 드러낸다. SQLite에는 날짜 전용 저장 형식이 없어 `YYYY-MM-DD` 문자열로 저장되며, 이 형식은 문자열 순서와 날짜 순서가 같아 비교와 정렬이 된다 |
+
+**인덱스를 어떤 컬럼에 왜 걸었는가**
+
+`rental.member_id`와 `rental.book_id`에 걸었습니다.
+
+- 회원별·도서별 조회와 JOIN에서 계속 쓰는 컬럼입니다.
+- 대여 기록은 가장 빨리 늘어나는 테이블이라 전체를 훑는 비용이 점점 커집니다.
+- PK와 UNIQUE 컬럼은 이미 빠르게 찾을 수 있지만, SQLite는 FK 컬럼에 인덱스를 자동으로 만들지 않습니다.
+- Q16에서 조회 방식이 `SCAN rental`(전체 탐색)에서 `SEARCH rental USING INDEX`(인덱스 탐색)로 바뀝니다.
+- 모든 컬럼에 걸지 않은 이유는, 데이터를 넣고 고칠 때마다 인덱스도 함께 갱신해야 하기 때문입니다.
+
+### 항목 3. 개념 설명
+
+**엑셀과 데이터베이스의 차이**
+
+| | 엑셀 | 이 데이터베이스 |
+|---|---|---|
+| 관계 | 시트 사이의 관계를 강제하지 못한다 | FK로 테이블을 연결한다 |
+| 잘못된 값 | 없는 회원 번호도 입력된다 | FK가 막는다 (Q19) |
+| 중복 | 같은 정보를 여러 행에 반복해 적기 쉽다 | 책 정보는 `book`에 한 번만 저장한다 |
+| 조회 | 필터나 함수로 시트를 직접 맞춘다 | JOIN으로 여러 테이블을 한 번에 조회한다 (Q6) |
+
+**PK와 FK**
+
+- PK는 한 행을 구분하는 번호입니다. 예: `member.member_id = 14`는 신서준 한 명입니다.
+- FK는 다른 테이블의 PK를 가리키는 값입니다. 예: `rental.member_id = 14`는 신서준의 대여라는 뜻입니다.
+- PK 값은 한 번만 나오고 FK 값은 여러 번 나올 수 있습니다. 그래서 회원 1명에 대여 여러 건이 연결됩니다.
+
+**SELECT / INSERT / UPDATE / DELETE**
+
+| 명령 | 쓰는 때 | 예시 |
+|---|---|---|
+| SELECT | 조회할 때 | 미반납 목록 (Q2) |
+| INSERT | 새로 추가할 때 | 샘플 데이터 (`02_seed.sql`) |
+| UPDATE | 있는 행의 값을 바꿀 때 | 연체 상태로 변경 (Q14) |
+| DELETE | 행을 지울 때 | 잘못된 대여 기록 삭제 (Q15) |
+
+**INNER JOIN과 LEFT JOIN의 차이**
+
+```bash
+python scripts/run_queries.py 8 9
+```
+
+- Q8 LEFT JOIN은 **15명**입니다. 대여 기록이 없는 서건우도 0건으로 나옵니다.
+- Q9 INNER JOIN은 **14명**입니다. 양쪽에 모두 있는 행만 남으므로 서건우가 빠집니다.
+- Q8에서 `COUNT(*)`를 쓰면 서건우가 1건으로 잘못 나옵니다. LEFT JOIN이 만든 빈 행도 세기 때문이며, 그래서 NULL을 세지 않는 `COUNT(r.rental_id)`를 썼습니다.
+
+**GROUP BY와 집계 함수**
+
+```bash
+python scripts/run_queries.py 10 11
+```
+
+GROUP BY가 같은 값을 가진 행을 한 묶음으로 만들고, 집계 함수가 묶음마다 값 하나를 계산합니다.
+
+- COUNT: '세계사를 바꾼 열흘'의 대여 기록 4행을 세어 4가 됩니다. (Q10)
+- SUM: 그 4행을 연체면 1, 아니면 0으로 바꿔 더하면 연체 2건이 됩니다. (Q10)
+- AVG: 예술 분류의 23000원과 24500원을 평균 내어 23750원이 됩니다. (Q11)
+
+### 항목 4. 복잡했던 쿼리와 어려웠던 부분
+
+**가장 복잡한 쿼리: Q22 연체율이 높은 회원**
+
+```bash
+python scripts/run_queries.py 22
+```
+
+1. **연결:** `member`와 `rental`을 INNER JOIN해 회원 이름과 대여 기록을 붙입니다.
+2. **연체 판정:** `COALESCE(return_date, 기준일) > due_date`로 비교합니다. 반납했으면 반납일을, 미반납이면 기준일을 씁니다.
+3. **숫자로 변환:** `CASE WHEN`으로 연체는 1, 아니면 0으로 바꿉니다.
+4. **회원별 집계:** `GROUP BY`로 묶어 `COUNT`는 전체 대여, `SUM`은 연체 건수를 구합니다.
+5. **비율 계산:** `100.0 * 연체 / 전체`로 계산합니다. `100`이 아닌 `100.0`을 써야 소수점이 버려지지 않습니다.
+6. **거르기와 정렬:** `HAVING`으로 연체가 있는 회원만 남기고 연체율이 높은 순으로 정렬합니다. 집계가 끝난 값의 조건이라 `WHERE`가 아닌 `HAVING`을 씁니다.
+
+예: 조예준은 대여 2건 중 늦게 반납 1건, 미반납 연체 1건이라 연체율이 100%입니다.
+
+**어려웠던 부분과 해결 방법**
+
+| 문제 | 원인 | 해결 |
+|---|---|---|
+| 시간이 지나자 "최근 30일 대여"가 0건으로 나옴 | `date('now')`를 써서 실행한 날에 따라 결과가 바뀜 | 기준일을 `2026-09-25`로 고정 |
+| 늦게 반납한 책이 연체 횟수에서 빠짐 | 미반납 건만 연체로 셈 | `COALESCE`로 반납 건과 미반납 건을 함께 판정 |
+| SQLite에서 FK를 선언해도 기본 설정에서는 검사하지 않음 | FK 검사가 연결마다 꺼진 상태로 시작함 | 연결할 때마다 `PRAGMA foreign_keys = ON` 실행 |
+
+### 항목 5. 보너스
+
+**보너스 1. JOIN과 서브쿼리 비교 (Q17, Q18)**
+
+두 쿼리 모두 같은 도서 목록이 나옵니다.
+
+| | JOIN (Q17) | 서브쿼리 (Q18) |
+|---|---|---|
+| 중복 | 대여 횟수만큼 책이 반복되어 `DISTINCT` 필요 | 중복 없음 |
+| 장점 | 대여일 등 `rental`의 컬럼도 함께 조회 가능 | "있는가"만 확인할 때 읽기 쉬움 |
+
+**보너스 2. FK 에러 (Q19)**
+
+- 시도: 분류 번호 999로 도서를 입력
+- 결과: `FOREIGN KEY constraint failed`
+- 원인: `category`에 999번이 없음
+- 해결: 999번 분류를 먼저 등록하거나, 있는 분류 번호를 사용. Q19에서 1번으로 바꾸면 입력되는 것까지 확인
+
+**보너스 3. 핵심 지표 3개 (Q20, Q21, Q22)**
+
+| 지표 | 정의 | 활용 |
+|---|---|---|
+| 월별 대여 건수 | 대여일의 연-월별 대여 수 | 이용량 변화 파악 |
+| 인기 도서 TOP 10 | 도서별 대여 횟수 상위 10개 | 추가 구매할 책 선정 |
+| 회원별 연체율 | 연체 건수 ÷ 전체 대여 건수 | 반납 안내 대상 선정 |
