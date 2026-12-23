@@ -5,7 +5,7 @@
 백엔드 프레임워크, 뷰, 프로시저, 트리거는 사용하지 않았습니다.
 
 - DB: **SQLite 3** (파일 기반이라 서버나 비밀번호가 필요 없음)
-- 실행 도구: 맥에 기본으로 있는 **`sqlite3`** (윈도우는 Python 3.9 이상)
+- 실행 도구: 맥에 기본으로 있는 **`sqlite3`** (윈도우는 1-8 참고)
 
 ## 1. 시연 명령어 (맥 터미널)
 
@@ -371,26 +371,56 @@ PRAGMA foreign_keys = ON;
 .mode column
 ```
 
-### 1-8. 다른 방법: 파이썬 스크립트 (윈도우 포함)
+### 1-8. 윈도우에서 실행하기
 
-`sqlite3` 프로그램이 없는 윈도우에서는 Python 3.9 이상으로 실행합니다. 맥에서는 `python` 대신 `python3`을 씁니다.
+윈도우에는 `sqlite3`가 기본으로 없으므로 아래 두 방법 중 하나를 씁니다. PowerShell에서 실행합니다.
 
-DB 만들기
+#### 방법 1. `sqlite3` 설치하기 (추천)
 
-```bash
+한 번만 설치합니다.
+
+```powershell
+winget install SQLite.SQLite
+```
+
+터미널을 껐다가 다시 켠 뒤 1-1부터 맥과 똑같이 진행합니다.
+
+#### 방법 2. 설치 없이 파이썬으로 들어가기 (Python 3.12 이상)
+
+1-1로 내려받은 폴더에서 DB를 만듭니다.
+
+```powershell
 python scripts/build_db.py
 ```
 
-쿼리 하나만 실행 (번호는 1~22)
+DB에 들어갑니다.
 
-```bash
-python scripts/run_queries.py 1
+```powershell
+python -m sqlite3 db/library.db
 ```
 
-DB를 새로 만들고 전체 실행한 뒤 `results/`에 저장
+`sqlite>`가 보이면 FK 검사를 켭니다.
+
+```sql
+PRAGMA foreign_keys = ON;
+```
+
+이제 1-5와 1-6의 SQL을 그대로 붙여넣습니다. 제목 줄 없이 값만 나오며,
+`.tables`, `.schema`처럼 점으로 시작하는 명령은 `.quit` 외에는 쓸 수 없습니다.
+테이블별 행 수와 PK, FK는 위의 `build_db.py` 실행 결과에서 확인합니다.
+
+### 1-9. 결과 파일 다시 만들기 (Python 3.9 이상)
+
+DB를 새로 만들고 Q1~Q22를 모두 실행해 `results/`에 저장합니다. 맥에서는 `python` 대신 `python3`을 씁니다.
 
 ```bash
 python scripts/run_queries.py
+```
+
+쿼리 하나만 화면에 출력할 수도 있습니다. (번호는 1~22)
+
+```bash
+python scripts/run_queries.py 1
 ```
 
 ## 2. 제출물
