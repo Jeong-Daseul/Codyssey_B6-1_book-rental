@@ -1,11 +1,11 @@
 -- ============================================================
 -- 도서 대여 관리 데이터베이스 - 샘플 데이터 입력 스크립트
 -- 실행 순서: 01_schema.sql 실행 후 이 파일을 실행한다.
--- FK가 참조하는 부모 테이블(category, member, book) 데이터를 먼저 넣고
--- 자식 테이블(book, rental) 순서로 입력한다.
+-- 입력 순서: category -> book -> member -> rental
+--            FK가 참조하는 부모 테이블의 데이터가 먼저 있어야 한다.
 -- ============================================================
 
-PRAGMA foreign_keys = ON;
+PRAGMA foreign_keys = ON;  -- FK 제약 켜기 [SQLite 전용]
 
 -- 1) category : 10행
 INSERT INTO category (category_id, name, description) VALUES

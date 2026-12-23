@@ -173,7 +173,7 @@ SELECT * FROM rental WHERE rental_id = 32;
 -- Q16. [인덱스] rental 의 FK 컬럼에 인덱스를 만들고 조회 방식이 바뀌는지 확인 (CREATE INDEX)
 -- 결과: results/16_index_rental_member_book.txt
 -- 적용 이유: 회원별/도서별 조회와 JOIN 에 자주 쓰는 컬럼이라, 인덱스로 전체 행을 훑지 않고 바로 찾기 위해서다.
--- 여러 번 실행해도 전/후 비교가 되도록 기존 인덱스를 먼저 지운다.
+-- 여러 번 실행해도 전/후 비교가 되도록 기존 인덱스를 먼저 지운다. (DROP INDEX IF EXISTS 는 [SQLite / PostgreSQL 문법])
 DROP INDEX IF EXISTS idx_rental_member_id;
 DROP INDEX IF EXISTS idx_rental_book_id;
 

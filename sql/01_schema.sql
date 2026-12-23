@@ -8,6 +8,7 @@
 PRAGMA foreign_keys = ON;
 
 -- 기존 테이블이 있다면 깨끗하게 재생성 (재실행 가능하도록)
+-- IF EXISTS 는 표준 SQL이 아니며 [SQLite / MySQL / PostgreSQL 문법]이다.
 DROP TABLE IF EXISTS rental;
 DROP TABLE IF EXISTS book;
 DROP TABLE IF EXISTS member;
@@ -17,7 +18,7 @@ DROP TABLE IF EXISTS category;
 -- 1. category : 도서 분류
 -- ------------------------------------------------------------
 CREATE TABLE category (
-    category_id   INTEGER PRIMARY KEY AUTOINCREMENT,  -- AUTOINCREMENT는 SQLite 전용 문법 [SQLite 전용]
+    category_id   INTEGER PRIMARY KEY AUTOINCREMENT,  -- 번호 자동 증가 [SQLite 전용] (MySQL은 AUTO_INCREMENT)
     name          TEXT NOT NULL UNIQUE,                -- 분류명 중복 방지
     description   TEXT
 );
@@ -26,7 +27,7 @@ CREATE TABLE category (
 -- 2. book : 도서 (category 1 : book N)
 -- ------------------------------------------------------------
 CREATE TABLE book (
-    book_id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id         INTEGER PRIMARY KEY AUTOINCREMENT,  -- 번호 자동 증가 [SQLite 전용]
     category_id     INTEGER NOT NULL,
     title           TEXT NOT NULL,
     author          TEXT NOT NULL,
@@ -43,18 +44,18 @@ CREATE TABLE book (
 -- 3. member : 회원
 -- ------------------------------------------------------------
 CREATE TABLE member (
-    member_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    member_id     INTEGER PRIMARY KEY AUTOINCREMENT,  -- 번호 자동 증가 [SQLite 전용]
     name          TEXT NOT NULL,
     phone         TEXT NOT NULL UNIQUE,                -- 전화번호로 회원 식별, 중복 가입 방지
     email         TEXT UNIQUE,
-    joined_at     DATE NOT NULL DEFAULT (date('now'))  -- date('now')는 [SQLite 전용] 날짜 함수
+    joined_at     DATE NOT NULL DEFAULT CURRENT_DATE   -- 가입일을 따로 넣지 않으면 오늘 날짜
 );
 
 -- ------------------------------------------------------------
 -- 4. rental : 대여 기록 (member 1:N, book 1:N 을 동시에 받는 대여 상세 테이블)
 -- ------------------------------------------------------------
 CREATE TABLE rental (
-    rental_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    rental_id     INTEGER PRIMARY KEY AUTOINCREMENT,  -- 번호 자동 증가 [SQLite 전용]
     member_id     INTEGER NOT NULL,
     book_id       INTEGER NOT NULL,
     rental_date   DATE NOT NULL,                       -- 'YYYY-MM-DD' (SQLite는 날짜를 문자열로 저장)
