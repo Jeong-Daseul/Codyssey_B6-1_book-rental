@@ -32,7 +32,63 @@ python scripts/build_db.py
 
 테이블 4개의 행 수와 PK, FK 3개가 출력됩니다. 처음 상태로 되돌릴 때도 이 명령을 씁니다.
 
-### 1-3. 쿼리 하나씩 실행하기
+### 1-3. 테이블 각각 조회하기
+
+따옴표 안의 SQL만 바꾸면 다른 조회도 할 수 있습니다.
+
+**맥/리눅스**
+
+분류 (`category`)
+
+```bash
+sqlite3 -header -column db/library.db "SELECT * FROM category;"
+```
+
+도서 (`book`)
+
+```bash
+sqlite3 -header -column db/library.db "SELECT * FROM book;"
+```
+
+회원 (`member`)
+
+```bash
+sqlite3 -header -column db/library.db "SELECT * FROM member;"
+```
+
+대여 기록 (`rental`)
+
+```bash
+sqlite3 -header -column db/library.db "SELECT * FROM rental;"
+```
+
+**윈도우** (Python 3.12 이상, 제목 줄 없이 값만 출력)
+
+분류 (`category`)
+
+```bash
+python -m sqlite3 db/library.db "SELECT * FROM category;"
+```
+
+도서 (`book`)
+
+```bash
+python -m sqlite3 db/library.db "SELECT * FROM book;"
+```
+
+회원 (`member`)
+
+```bash
+python -m sqlite3 db/library.db "SELECT * FROM member;"
+```
+
+대여 기록 (`rental`)
+
+```bash
+python -m sqlite3 db/library.db "SELECT * FROM rental;"
+```
+
+### 1-4. 쿼리 하나씩 실행하기
 
 SQL문과 실행 결과가 함께 출력됩니다. Q14(수정)와 Q15(삭제)는 데이터를 바꾸므로 순서대로 실행합니다.
 
@@ -122,7 +178,7 @@ python scripts/run_queries.py 19
 python scripts/run_queries.py 20 21 22
 ```
 
-### 1-4. 전체를 한 번에 실행하기
+### 1-5. 전체를 한 번에 실행하기
 
 DB를 새로 만들고 Q1~Q22를 모두 실행해 `results/` 폴더에 저장합니다.
 
