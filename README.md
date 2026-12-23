@@ -15,6 +15,8 @@
 
 ```bash
 git clone https://github.com/Jeong-Daseul/Codyssey_B6-1_book-rental.git
+```
+```bash
 cd Codyssey_B6-1_book-rental
 ```
 
@@ -22,6 +24,8 @@ cd Codyssey_B6-1_book-rental
 
 ```bash
 mkdir -p db
+```
+```bash
 sqlite3 db/library.db
 ```
 
@@ -31,8 +35,14 @@ sqlite3 db/library.db
 
 ```
 .read sql/01_schema.sql
+```
+```
 .read sql/02_seed.sql
+```
+```
 .headers on
+```
+```
 .mode column
 ```
 
@@ -353,7 +363,11 @@ ORDER BY overdue_rate_pct DESC, total_rentals DESC, m.member_id;
 
 ```
 PRAGMA foreign_keys = ON;
+```
+```
 .headers on
+```
+```
 .mode column
 ```
 
